@@ -1,0 +1,326 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'artemkaluznui@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidBoxes(b) {
+      return b is map &&
+        b.keys().hasAll(['regular', 'big', 'mega', 'starrDrop']) &&
+        b.keys().hasOnly(['regular', 'big', 'mega', 'starrDrop']) &&
+        b.regular is number && b.regular >= 0 && b.regular <= 999999 &&
+        b.big is number && b.big >= 0 && b.big <= 999999 &&
+        b.mega is number && b.mega >= 0 && b.mega <= 999999 &&
+        b.starrDrop is number && b.starrDrop >= 0 && b.starrDrop <= 999999;
+    }
+
+    function isValidPlayer(data) {
+      return data.keys().hasAll([
+          'uid', 'username', 'usernameLower', 'trophies', 'coins', 'gems',
+          'powerPoints', 'credits', 'famePoints', 'unlockedBrawlers', 'selectedBrawler', 'brawlerLevels',
+          'boxes', 'claimedTrophyMilestones', 'infiniteBoxes', 'wins',
+          'passTokens', 'passTierLevel', 'claimedPassFree', 'claimedPassPaid', 'claimedPassPlus',
+          'quests', 'unlockedSkins', 'unlockedPins', 'unlockedTitles', 'selectedTitle',
+          'tutorialCompleted', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'username', 'usernameLower', 'trophies', 'coins', 'gems',
+          'powerPoints', 'credits', 'famePoints', 'unlockedBrawlers', 'selectedBrawler', 'brawlerLevels',
+          'boxes', 'claimedTrophyMilestones', 'infiniteBoxes', 'wins',
+          'passTokens', 'passTierLevel', 'claimedPassFree', 'claimedPassPaid', 'claimedPassPlus',
+          'quests', 'unlockedSkins', 'unlockedPins', 'unlockedTitles', 'selectedTitle',
+          'tutorialCompleted', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.username is string && data.username.size() >= 1 && data.username.size() <= 24 &&
+        data.usernameLower is string && data.usernameLower.size() >= 1 && data.usernameLower.size() <= 24 &&
+        data.trophies is number && data.trophies >= 0 && data.trophies <= 10000000 &&
+        data.coins is number && data.coins >= 0 && data.coins <= 100000000 &&
+        data.gems is number && data.gems >= 0 && data.gems <= 100000000 &&
+        data.powerPoints is number && data.powerPoints >= 0 && data.powerPoints <= 100000000 &&
+        data.credits is number && data.credits >= 0 && data.credits <= 100000000 &&
+        data.famePoints is number && data.famePoints >= 0 && data.famePoints <= 100000000 &&
+        data.unlockedBrawlers is list && data.unlockedBrawlers.size() >= 1 && data.unlockedBrawlers.size() <= 16 && data.unlockedBrawlers[0] is string &&
+        data.selectedBrawler is string && data.selectedBrawler.size() >= 1 && data.selectedBrawler.size() <= 32 &&
+        data.brawlerLevels is map && data.brawlerLevels.size() <= 16 &&
+        isValidBoxes(data.boxes) &&
+        data.claimedTrophyMilestones is list && data.claimedTrophyMilestones.size() <= 32 &&
+        (data.claimedTrophyMilestones.size() == 0 || data.claimedTrophyMilestones[0] is number) &&
+        data.infiniteBoxes is bool &&
+        data.wins is number && data.wins >= 0 && data.wins <= 1000000 &&
+        data.passTokens is number && data.passTokens >= 0 && data.passTokens <= 10000000 &&
+        data.passTierLevel is number && data.passTierLevel in [0, 1, 2] &&
+        data.claimedPassFree is list && data.claimedPassFree.size() <= 40 &&
+        data.claimedPassPaid is list && data.claimedPassPaid.size() <= 40 &&
+        data.claimedPassPlus is list && data.claimedPassPlus.size() <= 40 &&
+        data.quests is list && data.quests.size() <= 16 &&
+        data.unlockedSkins is list && data.unlockedSkins.size() <= 32 &&
+        data.unlockedPins is list && data.unlockedPins.size() <= 32 &&
+        data.unlockedTitles is list && data.unlockedTitles.size() <= 16 &&
+        data.selectedTitle is string && data.selectedTitle.size() <= 40 &&
+        data.tutorialCompleted is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCustomOffer(offer) {
+      return offer == null || (
+        offer is map &&
+        offer.keys().hasAll([
+          'id', 'title', 'description', 'priceGems', 'priceCoins',
+          'rewardType', 'rewardAmount', 'rewardBrawlerId', 'expiresAt', 'active'
+        ]) &&
+        offer.keys().hasOnly([
+          'id', 'title', 'description', 'priceGems', 'priceCoins',
+          'rewardType', 'rewardAmount', 'rewardBrawlerId', 'expiresAt', 'active'
+        ]) &&
+        offer.id is string && offer.id.size() >= 1 && offer.id.size() <= 64 &&
+        offer.title is string && offer.title.size() >= 1 && offer.title.size() <= 64 &&
+        offer.description is string && offer.description.size() <= 160 &&
+        offer.priceGems is number && offer.priceGems >= 0 && offer.priceGems <= 999999 &&
+        offer.priceCoins is number && offer.priceCoins >= 0 && offer.priceCoins <= 9999999 &&
+        offer.rewardType in ['coins', 'gems', 'powerPoints', 'megaBox', 'brawler'] &&
+        offer.rewardAmount is number && offer.rewardAmount >= 0 && offer.rewardAmount <= 10000000 &&
+        (offer.rewardBrawlerId == null || (offer.rewardBrawlerId is string && offer.rewardBrawlerId.size() <= 32)) &&
+        offer.expiresAt is number && offer.expiresAt >= 0 &&
+        offer.active is bool
+      );
+    }
+
+    function isValidShopConfig(data) {
+      return data.keys().hasAll(['freeAll', 'customOffer', 'updatedAt']) &&
+        data.keys().hasOnly(['freeAll', 'customOffer', 'updatedAt']) &&
+        data.freeAll is bool &&
+        isValidCustomOffer(data.customOffer) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRoom(data) {
+      return data.keys().hasAll([
+          'roomId', 'hostUid', 'mode', 'status', 'maxPlayers',
+          'playerCount', 'seed', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'roomId', 'hostUid', 'mode', 'status', 'maxPlayers',
+          'playerCount', 'seed', 'createdAt', 'updatedAt'
+        ]) &&
+        data.roomId is string && data.roomId.size() >= 1 && data.roomId.size() <= 64 && data.roomId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.hostUid is string && data.hostUid.size() >= 1 && data.hostUid.size() <= 128 && data.hostUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.mode in ['showdown', 'duel', 'team3v3'] &&
+        data.status in ['waiting', 'playing', 'finished'] &&
+        data.maxPlayers is number && data.maxPlayers >= 2 && data.maxPlayers <= 6 &&
+        data.playerCount is number && data.playerCount >= 0 && data.playerCount <= 6 &&
+        data.seed is number && data.seed >= 0 && data.seed <= 999999999 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRoomPlayer(data) {
+      return data.keys().hasAll([
+          'uid', 'name', 'brawlerId', 'x', 'y', 'aimAngle', 'hp', 'maxHp',
+          'superCharge', 'powerCubes', 'alive', 'team', 'inBush',
+          'shotSeq', 'shotAngle', 'shotIsSuper', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'name', 'brawlerId', 'x', 'y', 'aimAngle', 'hp', 'maxHp',
+          'superCharge', 'powerCubes', 'alive', 'team', 'inBush',
+          'shotSeq', 'shotAngle', 'shotIsSuper', 'updatedAt'
+        ]) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 24 &&
+        data.brawlerId is string && data.brawlerId.size() >= 1 && data.brawlerId.size() <= 32 &&
+        data.x is number && data.x >= -100 && data.x <= 3000 &&
+        data.y is number && data.y >= -100 && data.y <= 3000 &&
+        data.aimAngle is number && data.aimAngle >= -10 && data.aimAngle <= 10 &&
+        data.hp is number && data.hp >= 0 && data.hp <= 100000 &&
+        data.maxHp is number && data.maxHp >= 1 && data.maxHp <= 100000 &&
+        data.superCharge is number && data.superCharge >= 0 && data.superCharge <= 100 &&
+        data.powerCubes is number && data.powerCubes >= 0 && data.powerCubes <= 99 &&
+        data.alive is bool &&
+        data.team is number && data.team >= 0 && data.team <= 9 &&
+        data.inBush is bool &&
+        data.shotSeq is number && data.shotSeq >= 0 &&
+        data.shotAngle is number && data.shotAngle >= -10 && data.shotAngle <= 10 &&
+        data.shotIsSuper is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUsernameClaim(data) {
+      return data.keys().hasAll(['uid', 'username', 'usernameLower', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'username', 'usernameLower', 'updatedAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.username is string && data.username.size() >= 1 && data.username.size() <= 24 &&
+        data.usernameLower is string && data.usernameLower.size() >= 1 && data.usernameLower.size() <= 24 &&
+        data.updatedAt is timestamp;
+    }
+
+    match /usernames/{usernameKey} {
+      allow get: if isValidId(usernameKey) && isSignedIn();
+      allow list: if false;
+      allow create: if isValidId(usernameKey) &&
+        isVerified() &&
+        isValidUsernameClaim(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        !exists(/databases/$(database)/documents/usernames/$(usernameKey)) &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(usernameKey) &&
+        isVerified() &&
+        isValidUsernameClaim(incoming()) &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().uid == request.auth.uid &&
+            incoming().uid == existing().uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['username', 'usernameLower', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(usernameKey) && isVerified() && (existing().uid == request.auth.uid || isAdmin());
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isVerified() && (request.auth.uid == adminId || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    match /players/{playerId} {
+      allow get: if isValidId(playerId) && isSignedIn() && (request.auth.uid == playerId || isAdmin());
+      allow list: if isSignedIn() && (isAdmin() || resource.data.uid == request.auth.uid);
+      allow create: if isValidId(playerId) &&
+        isVerified() &&
+        isValidPlayer(incoming()) &&
+        incoming().uid == playerId &&
+        request.auth.uid == playerId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (incoming().infiniteBoxes == false || isAdmin());
+      allow update: if isValidId(playerId) &&
+        isVerified() &&
+        isValidPlayer(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            request.auth.uid == playerId &&
+            incoming().infiniteBoxes == existing().infiniteBoxes &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'username', 'usernameLower', 'trophies', 'coins', 'gems',
+              'powerPoints', 'credits', 'famePoints', 'unlockedBrawlers', 'selectedBrawler',
+              'brawlerLevels', 'boxes', 'claimedTrophyMilestones', 'wins',
+              'passTokens', 'passTierLevel', 'claimedPassFree', 'claimedPassPaid', 'claimedPassPlus',
+              'quests', 'unlockedSkins', 'unlockedPins', 'unlockedTitles', 'selectedTitle',
+              'tutorialCompleted', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(playerId) && isAdmin();
+    }
+
+    match /shopConfig/{configId} {
+      allow get: if isValidId(configId) && isSignedIn();
+      allow list: if false;
+      allow create: if isValidId(configId) &&
+        isAdmin() &&
+        isValidShopConfig(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(configId) &&
+        isAdmin() &&
+        isValidShopConfig(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['freeAll', 'customOffer', 'updatedAt']);
+      allow delete: if isValidId(configId) && isAdmin();
+    }
+
+    match /rooms/{roomId} {
+      allow get: if isValidId(roomId) && isSignedIn();
+      allow list: if isSignedIn() && (
+        resource.data.status in ['waiting', 'playing'] ||
+        resource.data.hostUid == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isValidId(roomId) &&
+        isVerified() &&
+        isValidRoom(incoming()) &&
+        incoming().roomId == roomId &&
+        incoming().hostUid == request.auth.uid &&
+        incoming().status == 'waiting' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(roomId) &&
+        isVerified() &&
+        isValidRoom(incoming()) &&
+        incoming().roomId == existing().roomId &&
+        incoming().hostUid == existing().hostUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().status != 'finished' && (
+              (existing().hostUid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'playerCount', 'updatedAt'])) ||
+              (incoming().diff(existing()).affectedKeys().hasOnly(['playerCount', 'updatedAt']))
+            )
+          )
+        );
+      allow delete: if isValidId(roomId) && isVerified() && (existing().hostUid == request.auth.uid || isAdmin());
+
+      match /players/{playerId} {
+        allow get: if isValidId(roomId) && isValidId(playerId) && isSignedIn() &&
+          exists(/databases/$(database)/documents/rooms/$(roomId));
+        allow list: if isSignedIn() &&
+          exists(/databases/$(database)/documents/rooms/$(roomId)) &&
+          resource.data.uid is string;
+        allow create: if isValidId(roomId) && isValidId(playerId) &&
+          isVerified() &&
+          isValidRoomPlayer(incoming()) &&
+          incoming().uid == playerId &&
+          request.auth.uid == playerId &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/rooms/$(roomId));
+        allow update: if isValidId(roomId) && isValidId(playerId) &&
+          isVerified() &&
+          isValidRoomPlayer(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/rooms/$(roomId)) && (
+            isAdmin() || (
+              request.auth.uid == playerId &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'name', 'brawlerId', 'x', 'y', 'aimAngle', 'hp', 'maxHp',
+                'superCharge', 'powerCubes', 'alive', 'team', 'inBush',
+                'shotSeq', 'shotAngle', 'shotIsSuper', 'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(roomId) && isValidId(playerId) && isVerified() &&
+          (request.auth.uid == playerId || isAdmin());
+      }
+    }
+  }
+}

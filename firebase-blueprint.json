@@ -1,0 +1,141 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Game progression, economy balances, unlocked brawlers, and box inventory for a player.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "usernameLower": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "trophies": { "type": "number" },
+        "coins": { "type": "number" },
+        "gems": { "type": "number" },
+        "powerPoints": { "type": "number" },
+        "credits": { "type": "number" },
+        "famePoints": { "type": "number" },
+        "unlockedBrawlers": { "type": "array" },
+        "selectedBrawler": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "brawlerLevels": { "type": "object" },
+        "boxes": { "type": "object" },
+        "claimedTrophyMilestones": { "type": "array" },
+        "infiniteBoxes": { "type": "boolean" },
+        "wins": { "type": "number" },
+        "passTokens": { "type": "number" },
+        "passTierLevel": { "type": "number" },
+        "claimedPassFree": { "type": "array" },
+        "claimedPassPaid": { "type": "array" },
+        "claimedPassPlus": { "type": "array" },
+        "quests": { "type": "array" },
+        "unlockedSkins": { "type": "array" },
+        "unlockedPins": { "type": "array" },
+        "unlockedTitles": { "type": "array" },
+        "selectedTitle": { "type": "string", "maxLength": 40 },
+        "tutorialCompleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "usernameLower", "trophies", "coins", "gems", "powerPoints", "credits", "famePoints", "unlockedBrawlers", "selectedBrawler", "brawlerLevels", "boxes", "claimedTrophyMilestones", "infiniteBoxes", "wins", "passTokens", "passTierLevel", "claimedPassFree", "claimedPassPaid", "claimedPassPlus", "quests", "unlockedSkins", "unlockedPins", "unlockedTitles", "selectedTitle", "tutorialCompleted", "createdAt", "updatedAt"]
+    },
+    "ShopConfig": {
+      "title": "ShopConfig",
+      "description": "Global live shop overrides and timed limited offers controlled by the admin.",
+      "type": "object",
+      "properties": {
+        "freeAll": { "type": "boolean" },
+        "customOffer": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["freeAll", "updatedAt"]
+    },
+    "GameRoom": {
+      "title": "GameRoom",
+      "description": "Online multiplayer room lobby metadata.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mode": { "type": "string", "enum": ["showdown", "duel", "team3v3"] },
+        "status": { "type": "string", "enum": ["waiting", "playing", "finished"] },
+        "maxPlayers": { "type": "number" },
+        "playerCount": { "type": "number" },
+        "seed": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "hostUid", "mode", "status", "maxPlayers", "playerCount", "seed", "createdAt", "updatedAt"]
+    },
+    "RoomPlayer": {
+      "title": "RoomPlayer",
+      "description": "Live combat state of a player inside a multiplayer room.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "brawlerId": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "aimAngle": { "type": "number" },
+        "hp": { "type": "number" },
+        "maxHp": { "type": "number" },
+        "superCharge": { "type": "number" },
+        "powerCubes": { "type": "number" },
+        "alive": { "type": "boolean" },
+        "team": { "type": "number" },
+        "inBush": { "type": "boolean" },
+        "shotSeq": { "type": "number" },
+        "shotAngle": { "type": "number" },
+        "shotIsSuper": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "brawlerId", "x", "y", "aimAngle", "hp", "maxHp", "superCharge", "powerCubes", "alive", "team", "inBush", "shotSeq", "shotAngle", "shotIsSuper", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Marker document designating an administrator UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["uid"]
+    },
+    "UsernameClaim": {
+      "title": "UsernameClaim",
+      "description": "Global uniqueness lock document mapping a normalized username key to the owning player UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "usernameLower": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "usernameLower", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/players/{playerId}": {
+      "schema": { "$ref": "PlayerProfile" },
+      "description": "Player progression and economy state."
+    },
+    "/usernames/{usernameKey}": {
+      "schema": { "$ref": "UsernameClaim" },
+      "description": "Unique username reservation registry enforcing one owner per nickname."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "AdminRecord" },
+      "description": "Admin role assignment documents."
+    },
+    "/shopConfig/{configId}": {
+      "schema": { "$ref": "ShopConfig" },
+      "description": "Global live shop configuration and timed offers."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "GameRoom" },
+      "description": "Online multiplayer match rooms."
+    },
+    "/rooms/{roomId}/players/{playerId}": {
+      "schema": { "$ref": "RoomPlayer" },
+      "description": "Real-time player coordinates, HP, and shot events inside a room."
+    }
+  }
+}

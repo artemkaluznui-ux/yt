@@ -1,0 +1,6 @@
+{
+  "name": "Brawl Arena Mobile",
+  "description": "Динамичный 2D top-down arena shooter в стиле Brawl Stars под вертикальный экран смартфона с ботами, онлайн-мультиплеером, ящиками, магазином и путём к славе.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

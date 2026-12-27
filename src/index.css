@@ -1,0 +1,285 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Lilita One", "Rubik", system-ui, sans-serif;
+  --font-body: "Rubik", system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    background-color: #08122b;
+    color: #ffffff;
+    font-family: var(--font-body);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+
+/* Bold cartoon comic text stroke */
+.brawl-text {
+  -webkit-text-stroke: 1.5px #0b1120;
+  paint-order: stroke fill;
+  text-shadow: 0 2.5px 0 #0b1120;
+}
+
+.brawl-text-lg {
+  -webkit-text-stroke: 2.5px #0b1120;
+  paint-order: stroke fill;
+  text-shadow: 0 4px 0 #0b1120;
+}
+
+/* Chunky comic panel & button depth */
+.brawl-panel {
+  border: 3px solid #0b1120;
+  box-shadow: 0 4px 0 #0b1120;
+}
+
+.brawl-btn {
+  border: 3px solid #0b1120;
+  box-shadow: 0 4px 0 #0b1120, inset 0 3px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.brawl-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #0b1120, inset 0 2px 0 rgba(255, 255, 255, 0.25);
+}
+
+.brawl-btn-play {
+  border: 4px solid #0b1120;
+  box-shadow: 0 6px 0 #0b1120, inset 0 4px 0 rgba(255, 255, 255, 0.55);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.brawl-btn-play:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #0b1120, inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
+
+@keyframes box-shake {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  15% { transform: rotate(-9deg) scale(1.06); }
+  30% { transform: rotate(8deg) scale(1.1); }
+  45% { transform: rotate(-10deg) scale(1.14); }
+  60% { transform: rotate(9deg) scale(1.18); }
+  75% { transform: rotate(-5deg) scale(1.22); }
+  90% { transform: rotate(4deg) scale(1.26); }
+}
+
+@keyframes reward-pop {
+  0% { transform: scale(0.4) translateY(20px); opacity: 0; }
+  60% { transform: scale(1.08) translateY(-6px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@keyframes rays-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes hero-bob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes super-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.8), 0 4px 0 #0b1120; }
+  50% { box-shadow: 0 0 0 10px rgba(250, 204, 21, 0), 0 4px 0 #0b1120; }
+}
+
+.animate-box-shake {
+  animation: box-shake 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-reward-pop {
+  animation: reward-pop 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-rays-spin {
+  animation: rays-spin 16s linear infinite;
+}
+
+.animate-hero-bob {
+  animation: hero-bob 2.2s ease-in-out infinite;
+}
+
+.animate-super-ready {
+  animation: super-pulse 1.1s ease-in-out infinite;
+}
+
+/* Custom slim scrollbars for modal sheets only */
+.sheet-scroll {
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.sheet-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.sheet-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+}
+
+/* Slight comic skew for Brawl Stars style cards & badges */
+.brawl-skew {
+  transform: skewX(-6deg);
+}
+
+.brawl-skew-reset {
+  transform: skewX(6deg);
+}
+
+.brawl-card {
+  border: 3.5px solid #0b1120;
+  box-shadow: 0 5px 0 #0b1120, inset 0 2px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.12s ease;
+}
+
+.brawl-card:active:not(:disabled) {
+  transform: translateY(3px) scale(0.98);
+  box-shadow: 0 2px 0 #0b1120;
+}
+
+/* Horizontal scrolling ribbon for Brawl Pass */
+.ribbon-scroll {
+  touch-action: pan-x;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.ribbon-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+.ribbon-scroll::-webkit-scrollbar-track {
+  background: rgba(11, 17, 32, 0.45);
+  border-radius: 999px;
+}
+.ribbon-scroll::-webkit-scrollbar-thumb {
+  background: rgba(250, 204, 21, 0.65);
+  border-radius: 999px;
+}
+
+@keyframes tap-bounce {
+  0% { transform: scale(1) rotate(0deg); }
+  20% { transform: scale(0.86) rotate(-7deg); }
+  45% { transform: scale(1.18) rotate(8deg); }
+  70% { transform: scale(1.06) rotate(-4deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes spark-fly {
+  0% {
+    transform: translate(-50%, -50%) translate(0px, 0px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(0.15);
+    opacity: 0;
+  }
+}
+
+@keyframes rarity-flash {
+  0% { opacity: 0.92; }
+  100% { opacity: 0; }
+}
+
+@keyframes spotlight-zoom {
+  0% { transform: scale(0.55) translateY(26px); opacity: 0; }
+  65% { transform: scale(1.08) translateY(-6px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@keyframes tutorial-ring {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.95), 0 0 22px rgba(74, 222, 128, 0.85);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 14px rgba(74, 222, 128, 0), 0 0 32px rgba(250, 204, 21, 0.9);
+    transform: scale(1.06);
+  }
+}
+
+@keyframes token-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-tap-bounce {
+  animation: tap-bounce 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-spark-fly {
+  animation: spark-fly 0.55s cubic-bezier(0.12, 0.85, 0.3, 1) forwards;
+}
+
+.animate-rarity-flash {
+  animation: rarity-flash 0.45s ease-out forwards;
+}
+
+.animate-spotlight-zoom {
+  animation: spotlight-zoom 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-tutorial-ring {
+  animation: tutorial-ring 1.15s ease-in-out infinite;
+}
+
+.animate-token-shimmer {
+  background-size: 200% 100%;
+  animation: token-shimmer 2.4s linear infinite;
+}
+
+/* Portrait orientation warning overlay (strictly landscape gameplay) */
+.portrait-warning-overlay {
+  display: none;
+}
+
+@media (orientation: portrait) {
+  .portrait-warning-overlay {
+    display: flex;
+  }
+}
+
+@keyframes phone-rotate-hint {
+  0%, 15% { transform: rotate(0deg); }
+  45%, 65% { transform: rotate(-90deg); }
+  90%, 100% { transform: rotate(0deg); }
+}
+
+.animate-phone-rotate {
+  animation: phone-rotate-hint 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-box-shake,
+  .animate-reward-pop,
+  .animate-rays-spin,
+  .animate-hero-bob,
+  .animate-super-ready,
+  .animate-phone-rotate,
+  .animate-tap-bounce,
+  .animate-spark-fly,
+  .animate-rarity-flash,
+  .animate-spotlight-zoom,
+  .animate-tutorial-ring,
+  .animate-token-shimmer {
+    animation: none;
+  }
+}
